@@ -27,8 +27,8 @@ up: ## Levanta el contenedor en segundo plano
 down: ## Detiene y elimina los contenedores
 	$(COMPOSE) down
 
-run: ## Ejecuta la app (app/main.py)
-	$(RUN) python -m app.main
+run: ## Lista skills, o ejecuta una: make run ARGS='resumir "texto"'
+	$(RUN) python -m app.main $(ARGS)
 
 streamlit: ## Levanta Streamlit en http://localhost:8501 (STREAMLIT_APP=app/streamlit_app.py)
 	$(RUNP) streamlit run $(STREAMLIT_APP) --server.address 0.0.0.0 --server.port 8501

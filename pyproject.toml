@@ -12,7 +12,8 @@ dependencies = [
     "langchain==0.3.*",
     "langchain-openai",
     "langchain-google-genai",
-    "streamlit"
+    "streamlit",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
