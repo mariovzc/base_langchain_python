@@ -2,6 +2,7 @@
 COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm app
 RUNP    := $(COMPOSE) run --rm --service-ports app
+STREAMLIT_APP ?= app/streamlit_app.py
 
 .PHONY: help secrets build up down run streamlit shell python test lint format logs clean
 
@@ -29,8 +30,8 @@ down: ## Detiene y elimina los contenedores
 run: ## Ejecuta la app (app/main.py)
 	$(RUN) python -m app.main
 
-streamlit: ## Levanta el chatbot de Streamlit en http://localhost:8501
-	$(RUNP) streamlit run app/streamlit_chatbot.py --server.address 0.0.0.0 --server.port 8501
+streamlit: ## Levanta Streamlit en http://localhost:8501 (STREAMLIT_APP=app/streamlit_app.py)
+	$(RUNP) streamlit run $(STREAMLIT_APP) --server.address 0.0.0.0 --server.port 8501
 
 shell: ## Abre bash dentro del contenedor con el puerto 8501 publicado
 	$(RUNP) bash

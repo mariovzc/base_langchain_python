@@ -14,7 +14,7 @@ cp .env.example .env   # configura tus variables
 make build             # construye la imagen
 make run               # ejecuta app/main.py
 make test              # corre los tests
-make streamlit         # chatbot en http://localhost:8501
+make streamlit         # Streamlit en http://localhost:8501 (STREAMLIT_APP=ruta/al/script.py)
 make shell             # bash dentro del contenedor
 make python            # REPL de IPython dentro del contenedor
 make help              # lista todos los comandos
