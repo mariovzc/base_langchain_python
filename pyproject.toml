@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langchain-example"
+version = "0.1.0"
+description = "Proyecto base de Python con Docker"
+requires-python = ">=3.12"
+dependencies = [
+    "python-dotenv>=1.0",
+    "langchain==0.3.*",
+    "langchain-openai",
+    "langchain-google-genai",
+    "streamlit"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    "ipython>=8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
