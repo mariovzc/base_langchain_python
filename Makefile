@@ -1,6 +1,7 @@
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm app
+RUNP    := $(COMPOSE) run --rm --service-ports app
 
 .PHONY: help secrets build up down run check shell python test lint format logs clean
 
@@ -19,20 +20,20 @@ secrets: ## Pide y guarda las keys que falten en secrets/ (OpenAI, Gemini)
 build: ## Construye la imagen Docker
 	$(COMPOSE) build
 
-up: ## Levanta el contenedor en segundo plano
+up: ## Levanta la app en segundo plano (http://localhost:8501)
 	$(COMPOSE) up -d
 
 down: ## Detiene y elimina los contenedores
 	$(COMPOSE) down
 
-run: ## Lista skills, o ejecuta una: make run ARGS='resumir "texto"'
-	$(RUN) python -m app.main $(ARGS)
+run: ## Levanta la app en primer plano (http://localhost:8501)
+	$(RUNP) streamlit run app.py --server.address 0.0.0.0 --server.port 8501
 
-check: ## Verifica versiones de LangChain y el modelo configurado
-	$(RUN) python -m app.main --check
+check: ## Avisa si LangChain o el modelo configurado estan desactualizados
+	$(RUN) python -m services.checks
 
-shell: ## Abre bash dentro del contenedor
-	$(RUN) bash
+shell: ## Abre bash dentro del contenedor con el puerto 8501 publicado
+	$(RUNP) bash
 
 python: ## Abre un REPL de IPython dentro del contenedor
 	$(RUN) ipython
