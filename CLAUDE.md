@@ -18,7 +18,11 @@ app/prompts/        cargador: load_prompt("nombre") -> ChatPromptTemplate
 app/skills/base.py  clase Skill: prompt + esquema de salida + modelo = cadena
 app/skills/<x>.py   una skill por archivo, exporta SKILL
 app/skills/         registro SKILLS; toda skill nueva se agrega ahi
-app/main.py         CLI: lista y ejecuta skills
+app/main.py         CLI: lista y ejecuta skills; avisa de versiones al arrancar
+app/checks.py       verificacion de versiones (PyPI) y del modelo (proveedor)
+app/services/       OPCIONAL: esqueleto RAG (tema 3)
+app/graphs/         OPCIONAL: esqueleto LangGraph (temas 4-5)
+app/tools/          OPCIONAL: tools para agentes (tema 6)
 tests/conftest.py   FakeChatModel para probar skills sin llamar a la API
 ```
 
@@ -52,13 +56,24 @@ tests/conftest.py   FakeChatModel para probar skills sin llamar a la API
 | 2. ChatPromptTemplate, placeholders        | `app/prompts/*.yaml` + `app/prompts/__init__.py`   |
 | 2. Pydantic y salida estructurada          | `output_schema` en cada skill (ej. `resumir`)      |
 | 2. RunnableParallel, batch                 | `skill.build().batch([...])`; combinar en una skill |
-| 3. RAG (loaders, splitters, Chroma)        | pendiente: `app/services/rag.py` + script de ingesta |
-| 4. LangGraph (estado, nodos, routing)      | pendiente: `app/graphs/<flujo>.py`                 |
+| 3. RAG (loaders, splitters, Chroma)        | esqueleto en `app/services/rag.py`                 |
+| 4. LangGraph (estado, nodos, routing)      | esqueleto en `app/graphs/ejemplo.py`               |
 | 5. Memoria (MemorySaver, trim_messages)    | `history` en prompt `chat`; LangGraph para sesiones |
-| 6. Tools y agentes                         | pendiente: `app/tools/` + `llm.bind_tools`         |
+| 6. Tools y agentes                         | esqueleto en `app/tools/__init__.py`               |
 
-Las filas "pendiente" son la carpeta sugerida cuando el proyecto llegue a ese tema; no
-crees la carpeta hasta que haga falta.
+Los esqueletos son opcionales: tienen docstring y `TODO`, no se importan desde ningun
+sitio y no tienen dependencias instaladas. Completalos solo cuando haga falta.
+
+## Versiones
+
+- La plantilla usa **LangChain 1.x**. El cuaderno del curso esta escrito para 0.3; cuando
+  un snippet del cuaderno falle aqui, la solucion se adapta en este repo, no al reves.
+- Cambios 0.3 -> 1.x que afectan al cuaderno: `langchain.schema` y `langchain.prompts` ya
+  no existen (usa `langchain_core.messages` / `langchain_core.prompts`); `LLMChain` fue
+  retirado (usa `prompt | llm`); los agentes se crean con `langchain.agents.create_agent`
+  o con LangGraph, no con `AgentExecutor`.
+- `make check` (y cada arranque del CLI) avisa si hay versiones nuevas de LangChain o si
+  `LLM_MODEL` ya no existe en el proveedor. Actualiza `pyproject.toml` y `make build`.
 
 ## Ideas para extender
 
@@ -68,6 +83,7 @@ crees la carpeta hasta que haga falta.
   de una skill; el patron de `Skill.build` admite reemplazar la cadena.
 - **RAG sobre documentos propios:** carga, trocea e indexa en un vector store local (Chroma)
   en un script aparte; la skill recibe los fragmentos recuperados en una variable `contexto`.
-- **Interfaz:** `make streamlit STREAMLIT_APP=app/ui.py` para una UI de chat sobre una skill.
+- **Interfaz:** la UI (Streamlit, FastAPI, etc.) va en otro repo que importe este como
+  libreria o lo llame por CLI; esta plantilla no incluye capa de presentacion.
 - **Evaluacion:** guarda casos de entrada/salida esperada en `tests/casos/` y compara con
   la salida de la skill; util para no romper prompts al editarlos.

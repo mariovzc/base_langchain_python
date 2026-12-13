@@ -1,10 +1,8 @@
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 RUN     := $(COMPOSE) run --rm app
-RUNP    := $(COMPOSE) run --rm --service-ports app
-STREAMLIT_APP ?= app/streamlit_app.py
 
-.PHONY: help secrets build up down run streamlit shell python test lint format logs clean
+.PHONY: help secrets build up down run check shell python test lint format logs clean
 
 help: ## Muestra esta ayuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -30,11 +28,11 @@ down: ## Detiene y elimina los contenedores
 run: ## Lista skills, o ejecuta una: make run ARGS='resumir "texto"'
 	$(RUN) python -m app.main $(ARGS)
 
-streamlit: ## Levanta Streamlit en http://localhost:8501 (STREAMLIT_APP=app/streamlit_app.py)
-	$(RUNP) streamlit run $(STREAMLIT_APP) --server.address 0.0.0.0 --server.port 8501
+check: ## Verifica versiones de LangChain y el modelo configurado
+	$(RUN) python -m app.main --check
 
-shell: ## Abre bash dentro del contenedor con el puerto 8501 publicado
-	$(RUNP) bash
+shell: ## Abre bash dentro del contenedor
+	$(RUN) bash
 
 python: ## Abre un REPL de IPython dentro del contenedor
 	$(RUN) ipython

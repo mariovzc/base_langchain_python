@@ -1,4 +1,4 @@
-# Plantilla base LangChain
+# base_langchain_python
 
 Proyecto base en Python para construir asistentes con LangChain. Corre en Docker,
 separa prompts de codigo y organiza el trabajo en *skills* reutilizables.
@@ -18,6 +18,7 @@ make secrets           # guarda tus API keys
 make build             # construye la imagen
 make run               # lista las skills disponibles
 make run ARGS='resumir "Me gusto la pelicula aunque es larga"'
+make check             # avisa si LangChain o el modelo configurado estan desactualizados
 make test              # tests (no llaman a la API)
 ```
 
@@ -31,6 +32,10 @@ app/
   prompts/        prompts en YAML + cargador
   skills/         skills: prompt + esquema de salida + modelo
   main.py         CLI para listar y ejecutar skills
+  checks.py       avisos de versiones (LangChain, modelo del proveedor)
+  services/       opcional: esqueleto de RAG
+  graphs/         opcional: esqueleto de LangGraph
+  tools/          opcional: tools para agentes
 tests/            pytest con un modelo falso
 secrets/          API keys (ignoradas por git)
 Dockerfile, docker-compose.yml, docker-entrypoint.sh, Makefile
@@ -44,6 +49,18 @@ Dockerfile, docker-compose.yml, docker-entrypoint.sh, Makefile
 | `chat`    | `texto`, `history` opcional | texto                           | `MessagesPlaceholder` para historial  |
 
 Copia uno de los dos como molde: `app/skills/<nombre>.py` + `app/prompts/<nombre>.yaml`.
+
+## Verificacion de versiones
+
+Al arrancar, el CLI consulta PyPI y el proveedor del modelo y avisa por `stderr` si hay
+una version nueva de LangChain o si `LLM_MODEL` no existe. No bloquea nada.
+Desactivar con `CHECK_UPDATES=0`. Ejecutar a mano con `make check`.
+
+## Modulos opcionales
+
+`app/services/rag.py`, `app/graphs/ejemplo.py` y `app/tools/` son esqueletos con
+docstrings y `TODO`. No se importan desde ningun sitio: usalos solo cuando el proyecto
+llegue a ese tema del cuaderno, y agrega sus dependencias en `pyproject.toml`.
 
 ## Secrets (API keys)
 
